@@ -1,3 +1,5 @@
+-- Event routing was meant to act as a decoupled way to access table fields and have arbitrary logic applied to them whenever an event was triggered.
+
 ---@alias Router function
 
 local sub, match = string.sub, string.match
@@ -49,7 +51,7 @@ local function parseRoute(route)
             token = makeToken(TOKEN.FIELD, identifier)
         end
 
-        tokens[#tokens+1] = token
+        tokens[#tokens + 1] = token
     end
 
     -- Parse routes from tokens
@@ -99,16 +101,16 @@ local function parseRoute(route)
 
         if tType == TOKEN.FIELD then
             nextFn = foo(i)
-            
-            return function (method, object, ...)
+
+            return function(method, object, ...)
                 object = object[tData]
                 if not object then return false end
                 return nextFn(method, object, ...)
             end
         elseif tType == TOKEN.CLASS_NAME then
             nextFn = foo(i)
-            
-            return function (method, object, ...)
+
+            return function(method, object, ...)
                 for _, v in pairs(object) do
                     if type(v) == "table" and v.class.name == tData then
                         return nextFn(method, v, ...)
@@ -119,7 +121,7 @@ local function parseRoute(route)
         elseif tType == TOKEN.ARRAY_FOREACH then
             nextFn = foo(i)
 
-            return function (method, object, ...)
+            return function(method, object, ...)
                 if type(object) ~= "table" then return false end
                 for i = 1, #object do
                     nextFn(method, object[i], ...)
@@ -129,7 +131,7 @@ local function parseRoute(route)
         elseif tType == TOKEN.KEYS_FOREACH then
             nextFn = foo(i)
 
-            return function (method, object, ...)
+            return function(method, object, ...)
                 if type(object) ~= "table" then return false end
                 for str, value in pairs(object) do
                     if type(str) == "string" then
@@ -144,6 +146,7 @@ local function parseRoute(route)
     return parseTokens(1)
 end
 
+--- An EventRouter routes events to a specific path of nested table fields.
 ---@class EventRouter
 ---@field listeners { [1]: fun(...), [2]: class, router: Router }[]
 ---Singleton event router
@@ -154,7 +157,7 @@ function EventRouter:init()
     self.routers = {}
 end
 
----Adds a new event listener 
+---Adds a new event listener
 ---@param event string
 ---@param object class | fun(...)
 ---@param method fun(...)
@@ -165,8 +168,8 @@ function EventRouter:addListener(event, object, method, route)
         listener = {}
         self.listeners[event] = listener
     end
----@diagnostic disable-next-line: missing-fields
-    listener[#listener+1] = {method or object, object, router = route and parseRoute(route)}
+    ---@diagnostic disable-next-line: missing-fields
+    listener[#listener + 1] = { method or object, object, router = route and parseRoute(route) }
 end
 
 ---Adds an event route.
@@ -180,12 +183,12 @@ function EventRouter:addRoute(event, route, method)
         self.listeners[event] = listener
     end
 
----@diagnostic disable-next-line: missing-fields
-    listener[#listener+1] = {method, route = parseRoute(route)}
+    ---@diagnostic disable-next-line: missing-fields
+    listener[#listener + 1] = { method, route = parseRoute(route) }
 end
 
 function EventRouter:pullOsEvent()
-    local event = {os.pullEvent()}
+    local event = { os.pullEvent() }
     self:emit(event[1], nil, unpack(event, 2))
 end
 

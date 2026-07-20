@@ -1,3 +1,4 @@
+--- An object that exists in 3D space.
 ---@class Object3D: class, Serializable, Drawable3D
 ---@field x integer
 ---@field y integer
@@ -8,9 +9,9 @@ local Object3D = require("class"):extend("Object3D")
 local types = require("SerClass").types
 
 Object3D.schema = {
-    {"x", types},
-    {"y", types},
-    {"z", types}
+    { "x", types },
+    { "y", types },
+    { "z", types }
 }
 
 function Object3D:init(x, y, z)

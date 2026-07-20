@@ -1,3 +1,5 @@
+-- TODO: VERY UNFINISHED
+
 local function prompt(message)
     write(message)
     return read()

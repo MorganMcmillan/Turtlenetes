@@ -1,7 +1,9 @@
+--- A class which can be serialized and deserialized to and from binary.
 ---@class Serializable
 ---@field schema Schema
 ---@field onDeserialize fun(self) | nil
 
+--- A definition of the names, types, and order of fields for serialization.
 ---@class Schema
 ---@field [integer] [string, Serializer<any>]
 ---@field super Serializable | nil
@@ -17,6 +19,7 @@ local SerClass = {}
 local pack, unpack, sub = string.pack, string.unpack, string.sub
 local concat = table.concat
 
+--- Serializes a value of type T using the given schema or serializer.
 ---@generic T
 ---@param value T | Serializer<T>
 ---@param T? Serializer<T>
@@ -24,7 +27,7 @@ local concat = table.concat
 local function serialize(value, T, buffer)
     local tName = type(T)
     if tName == "string" then
-        buffer[#buffer+1] = pack(T, value --[[@as number]])
+        buffer[#buffer + 1] = pack(T, value --[[@as number]])
     elseif tName == "table" then
         -- Serialize using the class type's schema
         local schema = T.schema
@@ -39,6 +42,7 @@ local function serialize(value, T, buffer)
     end
 end
 
+--- Serializes a class instance using its schema.
 function serializeClass(object, schema, buffer)
     -- Recursively traverse schema superclasses, until the base schema is reached
     if schema.super then
@@ -53,6 +57,7 @@ function serializeClass(object, schema, buffer)
     end
 end
 
+--- Deserializes a value of type T using the given schema or serializer.
 ---@generic T
 ---@param T Serializer<T>
 ---@param bin string
@@ -75,6 +80,14 @@ local function deserialize(T, bin, pos)
     return nil, pos
 end
 
+--- Deserializes a class instance using its schema.
+--- @generic T
+--- @param value T | Serializer<T>
+--- @param Class class
+--- @param schema Schema
+--- @param bin string
+--- @param pos integer
+--- @return integer
 function deserializeClass(value, Class, schema, bin, pos)
     -- Recursively traverse schema superclasses, until the base schema is reached
     if schema.super then
@@ -103,7 +116,7 @@ function SerClass.serialize(value, T)
 end
 
 ---Deserializes a value from a binary format given a schema.
----Classes which have a schema MUST STILL provide a type, as their own type is not not at deserialization time.
+---Classes which have a schema MUST STILL provide a type, as their own type is not available at deserialization time.
 ---@generic T
 ---@param bin string
 ---@param T Serializer<T>
@@ -154,10 +167,10 @@ SerClass.types.string = "<s4"
 
 ---@type Serializer<boolean>
 SerClass.types.boolean = {
-    serialize = function (value, buffer)
-        buffer[#buffer+1] = pack("<B", value and 1 or 0)
+    serialize = function(value, buffer)
+        buffer[#buffer + 1] = pack("<B", value and 1 or 0)
     end,
-    deserialize = function (bin, pos)
+    deserialize = function(bin, pos)
         local value
         value, pos = unpack("<B", bin, pos)
         return value ~= 0, pos
@@ -173,14 +186,14 @@ SerClass.types.boolean = {
 function SerClass.types.optional(T, nonZero)
     if nonZero then
         return {
-            serialize = function (value, buffer)
+            serialize = function(value, buffer)
                 if value then
                     serialize(value, T, buffer)
                 else
-                    buffer[#buffer+1] = "\0"
+                    buffer[#buffer + 1] = "\0"
                 end
             end,
-            deserialize = function (bin, pos)
+            deserialize = function(bin, pos)
                 if sub(bin, pos, pos) == "\0" then
                     return false, pos + 1
                 else
@@ -190,15 +203,15 @@ function SerClass.types.optional(T, nonZero)
         }
     else
         return {
-            serialize = function (value, buffer)
+            serialize = function(value, buffer)
                 if value then
-                    buffer[#buffer+1] = "\1"
+                    buffer[#buffer + 1] = "\1"
                     serialize(value, T, buffer)
                 else
-                    buffer[#buffer+1] = "\0"
+                    buffer[#buffer + 1] = "\0"
                 end
             end,
-            deserialize = function (bin, pos)
+            deserialize = function(bin, pos)
                 if sub(bin, pos, pos) == "\0" then
                     return false, pos + 1
                 else
@@ -220,10 +233,10 @@ function SerClass.types.enum(enum)
     end
 
     return {
-        serialize = function (value, buffer)
-            buffer[#buffer+1] = pack("<B", enum[value])
+        serialize = function(value, buffer)
+            buffer[#buffer + 1] = pack("<B", enum[value])
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local tag
             tag, pos = unpack("<B", bin, pos)
             return enum[tag], pos
@@ -236,24 +249,24 @@ end
 ---@param ... Serializable
 ---@return Serializer<Serializable>
 function SerClass.types.either(...)
-    local types = {...}
+    local types = { ... }
     local n = #types
     return {
-        serialize = function (value, buffer)
+        serialize = function(value, buffer)
             if value == nil then
-                buffer[#buffer+1] = "\0"
+                buffer[#buffer + 1] = "\0"
                 return
             end
             for i = 1, n do
                 local T = types[i]
                 if getmetatable(value) == T then
-                    buffer[#buffer+1] = pack(">B", i)
+                    buffer[#buffer + 1] = pack(">B", i)
                     serialize(value, T, buffer)
                     return
                 end
             end
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local tag
             tag, pos = unpack("<B", bin, pos)
             if tag == 0 then return nil, pos end
@@ -267,15 +280,15 @@ end
 ---@param ... Serializer<any>
 ---@return Serializer<any[]>
 function SerClass.types.tuple(...)
-    local types = {...}
+    local types = { ... }
     local n = #types
     return {
-        serialize = function (tuple, buffer)
+        serialize = function(tuple, buffer)
             for i = 1, n do
                 serialize(tuple[i], types[i], buffer)
             end
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local tuple = {}
             for i = 1, n do
                 tuple[i], pos = deserialize(types[i], bin, pos)
@@ -291,14 +304,14 @@ end
 function SerClass.types.namedTuple(namedTypes)
     local n = #namedTypes
     return {
-        serialize = function (namedTuple, buffer)
+        serialize = function(namedTuple, buffer)
             for i = 1, n do
                 local field = namedTypes[i]
                 local name, T = field[1], field[2]
                 serialize(namedTuple[name], T, buffer)
             end
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local namedTuple = {}
             for i = 1, n do
                 local field = namedTypes[i]
@@ -324,11 +337,11 @@ function SerClass.types.subclass(Super, tagFieldName, subclassFieldName)
     subclassFieldName = subclassFieldName or "subclasses"
 
     return {
-        serialize = function (object, buffer)
-            buffer[#buffer+1] = pack("<B", object[tagFieldName])
+        serialize = function(object, buffer)
+            buffer[#buffer + 1] = pack("<B", object[tagFieldName])
             serialize(object, nil, buffer)
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local tag
             tag, pos = unpack("<B", bin, pos)
 
@@ -346,12 +359,12 @@ end
 function SerClass.types.array(T, length)
     if length then
         return {
-            serialize = function (array, buffer)
+            serialize = function(array, buffer)
                 for i = 1, length do
                     serialize(array[i], T, buffer)
                 end
             end,
-            deserialize = function (bin, pos)
+            deserialize = function(bin, pos)
                 local array = {}
                 for i = 1, length do
                     array[i], pos = deserialize(T, bin, pos)
@@ -361,14 +374,14 @@ function SerClass.types.array(T, length)
         }
     else
         return {
-            serialize = function (array, buffer)
+            serialize = function(array, buffer)
                 local length = #array
-                buffer[#buffer+1] = pack("<H", length)
+                buffer[#buffer + 1] = pack("<H", length)
                 for i = 1, length do
                     serialize(array[i], T, buffer)
                 end
             end,
-            deserialize = function (bin, pos)
+            deserialize = function(bin, pos)
                 local array, length = {}, nil
                 length, pos = unpack("<H", bin, pos)
                 for i = 1, length do
@@ -386,17 +399,17 @@ end
 ---@return Serializer<table<T, true>>
 function SerClass.types.set(T)
     return {
-        serialize = function (set, buffer)
+        serialize = function(set, buffer)
             local length = 0
             for _ in next, set do
                 length = length + 1
             end
-            buffer[#buffer+1] = pack("<H", length)
+            buffer[#buffer + 1] = pack("<H", length)
             for k in next, set do
                 serialize(k, T, buffer)
             end
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local set, length, value = {}, nil, nil
             length, pos = unpack("<H", bin, pos)
             for _ = 1, length do
@@ -415,18 +428,18 @@ end
 ---@return Serializer<table<K, V>>
 function SerClass.types.map(K, V)
     return {
-        serialize = function (map, buffer)
+        serialize = function(map, buffer)
             local length = 0
             for _ in next, map do
                 length = length + 1
             end
-            buffer[#buffer+1] = pack("<H", length)
+            buffer[#buffer + 1] = pack("<H", length)
             for k, v in next, map do
                 serialize(k, K, buffer)
                 serialize(v, V, buffer)
             end
         end,
-        deserialize = function (bin, pos)
+        deserialize = function(bin, pos)
             local map, length, k, v = {}, nil, nil, nil
             length, pos = unpack("<H", bin, pos)
             for _ = 1, length do

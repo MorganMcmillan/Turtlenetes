@@ -1,11 +1,11 @@
 local Block = require("Block")
 local Volume = require("Volume")
 
----Chunks are the primary container for blocks.
----Blocks are indexed using zero-based coordinates, unlike Lua's one-based indexes.
----@class Chunk: Object3D, Serializable
----@field blocks (Block | false)[]
----@field neighbors Chunk[] chunks neighboring on each side, in the order of North (-z), East (+x), South, West, Up, Down
+--- Chunks are the primary container for blocks.
+--- Blocks are indexed using zero-based coordinates, unlike Lua's one-based indexes.
+--- @class Chunk: Object3D, Serializable
+--- @field blocks (Block | false)[]
+--- @field neighbors Chunk[] chunks neighboring on each side, in the order of North (-z), East (+x), South, West, Up, Down
 local Chunk = require("Object3D"):extend("Chunk")
 
 function Chunk:init(x, y, z, blocks)
@@ -172,7 +172,7 @@ function Chunk:serialize(writer)
         local block = self.blocks[i]
         if block then
             writer:u8(blockPaletteIndexes[block.name])
-            -- Optionally serialize 
+            -- Optionally serialize
             local serializeBlock = block.serialize
             if serializeBlock then serializeBlock(block, writer) end
         else

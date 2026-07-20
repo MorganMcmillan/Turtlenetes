@@ -4,6 +4,7 @@ local insert = RedBlackTree.insert
 local serialize, deserialize = RedBlackTree.serialize, RedBlackTree.deserialize
 local Chunk = require("Chunk")
 
+--- A chunk of chunks. Uses red-black trees to store and retrieve chunks efficiently.
 ---@class MetaChunk: class, Serializable
 ---@field root RedBlackTree
 ---@field cachedChunkX? integer
@@ -13,7 +14,7 @@ local Chunk = require("Chunk")
 local MetaChunk = require("class"):extend("MetaChunk")
 
 MetaChunk.schema = {
-    {"root", RedBlackTree}
+    { "root", RedBlackTree }
 }
 
 function MetaChunk:init()
@@ -44,7 +45,7 @@ local function addNeighbors(tree, chunk, x, y, z)
     neighbor = search(tree, x + 1, y, z)
     chunk.neighbors[2] = neighbor
     if neighbor then neighbor.neighbors[4] = chunk end
-    
+
     neighbor = search(tree, x, y, z - 1)
     chunk.neighbors[3] = neighbor
     if neighbor then neighbor.neighbors[1] = chunk end

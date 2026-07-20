@@ -9,7 +9,7 @@ local SerializeSubclassMixin = {}
 -- Because deserialization creates a subclass, we need to know ahead-of-time what that subclass is
 function SerializeSubclassMixin:__extend(subclass)
     local subclasses = self.subclasses
-    subclasses[#subclasses+1] = subclass
+    subclasses[#subclasses + 1] = subclass
     subclass.serializationTag = #subclasses
 end
 

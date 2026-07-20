@@ -2,8 +2,8 @@ local Volume = require("Volume")
 local Inventory = require("Inventory")
 local Item = require("Item")
 local Block = require("Block")
--- TODO
 
+--- A server-side representation of a Computercraft turtle.
 ---@class Turtle: OrientedBlock, UiComponent, ITurtle
 ---@field address integer
 ---@field volume Volume
@@ -20,11 +20,11 @@ local types = require("SerClass").types
 
 Turtle.schema = {
     super = Turtle.super,
-    {"address", types.u16},
-    {"fuel", types.u32},
-    {"inventory", Inventory},
-    {"left", Item},
-    {"right", Item}
+    { "address",   types.u16 },
+    { "fuel",      types.u32 },
+    { "inventory", Inventory },
+    { "left",      Item },
+    { "right",     Item }
 }
 
 function Turtle:init(x, y, z, direction, volume, address, actionProvider)
@@ -41,7 +41,7 @@ function Turtle:tick()
 end
 
 function Turtle:sendCommand(method, ...)
-    rednet.send(self.address, {method, ...}, "t8s")
+    rednet.send(self.address, { method, ... }, "t8s")
     -- Await client's response
     local _, results = rednet.receive("t8s")
     return unpack(results)
@@ -184,6 +184,7 @@ function Turtle:placeDown()
     end
     return ok
 end
+
 local function defineCommand(command)
     Turtle[command] = function(self, ...)
         return self:sendCommand(command, ...)
@@ -191,19 +192,19 @@ local function defineCommand(command)
 end
 
 local function defineCommandUpDown(command)
-    for _, suffix in ipairs({"", "Up", "Down"}) do
+    for _, suffix in ipairs({ "", "Up", "Down" }) do
         defineCommand(command .. suffix)
     end
 end
 
-defineCommand"findItem"
-defineCommand"findItems"
-defineCommand"craft"
-defineCommandUpDown"place"
-defineCommandUpDown"drop"
-defineCommandUpDown"suck"
-defineCommandUpDown"compare"
-defineCommandUpDown"inspect"
+defineCommand "findItem"
+defineCommand "findItems"
+defineCommand "craft"
+defineCommandUpDown "place"
+defineCommandUpDown "drop"
+defineCommandUpDown "suck"
+defineCommandUpDown "compare"
+defineCommandUpDown "inspect"
 
 function Turtle:turnLeft()
     ---@diagnostic disable-next-line: undefined-field

@@ -1,6 +1,7 @@
 local Object3D = require("Object3D")
 local Block = require("Block")
 
+--- A block with an orientation.
 ---@class OrientedBlock: Block
 ---@field orientation string
 local OrientedBlock = Block:extend("OrientedBlock")
@@ -11,7 +12,7 @@ local types = require("SerClass").types
 
 OrientedBlock.schema = {
     super = Block,
-    {"orientation", types.enum{"North", "East", "South", "West"}}
+    { "orientation", types.enum { "North", "East", "South", "West" } }
 }
 
 function OrientedBlock:init(x, y, z, orientation)
@@ -70,7 +71,5 @@ function OrientedBlock:moveBackwards()
     end
     return false
 end
-
-
 
 return OrientedBlock

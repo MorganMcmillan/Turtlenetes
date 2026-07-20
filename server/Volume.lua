@@ -1,5 +1,7 @@
 local Object3D = require("Object3D")
 
+--- A 3D volume.
+--- Can contain other volumes as children.
 ---@class Volume: Object3D, Serializable
 ---@field length integer x-axis length
 ---@field height integer y-axis height
@@ -11,11 +13,11 @@ local Volume = Object3D:extend("Volume")
 local types = require("SerClass").types
 
 Volume.schema = {
-    super = Volume.super
-    {"length", types.i32},
-    {"height", types.i32},
-    {"width", types.i32},
-    {"children", types.array(Volume)}
+    super = Volume.super,
+    { "length",   types.i32 },
+    { "height",   types.i32 },
+    { "width",    types.i32 },
+    { "children", types.array(Volume) }
 }
 
 function Volume:init(x, y, z, length, height, width)
@@ -28,12 +30,12 @@ end
 
 function Volume:__tostring()
     return "{\n\tx: " .. self.x ..
-    "\n\ty: " .. self.y ..
-    "\n\tz: " .. self.z ..
-    "\n\tlength: " .. self.length ..
-    "\n\theight: " .. self.height ..
-    "\n\twidth: " .. self.width ..
-    "\n}"
+        "\n\ty: " .. self.y ..
+        "\n\tz: " .. self.z ..
+        "\n\tlength: " .. self.length ..
+        "\n\theight: " .. self.height ..
+        "\n\twidth: " .. self.width ..
+        "\n}"
 end
 
 ---(Static) creates a new volume with the starting point being made from an Object3D
@@ -59,7 +61,7 @@ function Volume:contains(object)
                 object.x + object.length,
                 object.y + object.width,
                 object.z + object.height
-        )))
+            )))
 end
 
 ---Creates a new volume contained within this volume, ensuring it fits

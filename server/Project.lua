@@ -6,6 +6,8 @@ local BlocksEventHandlerView = require("scripting.BlocksEventHandlerView")
 local Tool = require("Tool")
 local Camera = require("Camera")
 
+--- A project is the main workspace of Turtlenetes, defining the physical volume it encompasses, the chunks whose blocks are known, and the turtles that are working on it.
+--- Also contains UI elements.
 ---@class Project: Volume, UiComponent, Clickable, Serializable
 ---@field super Volume
 ---@field name string
@@ -21,8 +23,8 @@ local types = require("SerClass").types
 
 Project.schema = {
     super = Project.super,
-    {"name", types.string},
-    {"chunks", MetaChunk},
+    { "name",   types.string },
+    { "chunks", MetaChunk },
 }
 
 function Project:init(volume, name)
@@ -115,7 +117,7 @@ function Project:onClick(button, x, y)
 end
 
 function Project:blockClicked(button, x, y)
-    
+
 end
 
 function Project:rightSideBarClicked(button, x, y)

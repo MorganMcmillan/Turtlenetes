@@ -1,7 +1,7 @@
 local Item = require("Item")
 
----@class Inventory: class, Serializable
 ---An abstract, server-side representation of an inventory
+---@class Inventory: class, Serializable
 ---@field lastEmptySlot integer the last empty slot since an item was added or removed
 ---@field itemsList [Item, integer][] the item and its count in this slot
 ---@field itemsMap table<Item, { totalCount: integer, [integer]: integer}> a mapping of items to their counts and a map of slots to individual slot counts
@@ -10,18 +10,18 @@ local Inventory = require("class"):extend("Inventory")
 local types = require("SerClass").types
 
 Inventory.schema = {
-    {"lastEmptySlot", types.u16},
-    {"itemsList", types.map(types.u16, types.tuple(Item, types.u8))}
+    { "lastEmptySlot", types.u16 },
+    { "itemsList",     types.map(types.u16, types.tuple(Item, types.u8)) }
 }
 
 ---@param physicalInventory PhysicalInventory
 function Inventory:refresh(physicalInventory)
     self.itemsList = {}
     self.itemsMap = {}
-    
+
     for i, itemData in pairs(physicalInventory) do
         local item = Item.repository:get(itemData.name)
-        self.itemsList[i] = { item , itemData.count }
+        self.itemsList[i] = { item, itemData.count }
 
         local slotsRef = self.itemsMap[item] or { totalCount = 0 }
         slotsRef.totalCount = slotsRef.totalCount + itemData.count

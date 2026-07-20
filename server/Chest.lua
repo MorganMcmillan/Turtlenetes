@@ -3,6 +3,7 @@ local Item = require("Item")
 local ItemFilter = require("ItemFilter")
 local Inventory = require("Inventory")
 
+--- A chest is a special block that can store items.
 ---@class Chest: OrientedBlock, ItemProvider, Serializable
 ---@field filter Item | ItemFilter | nil
 ---@field connectedChest Chest | nil
@@ -15,12 +16,12 @@ local types = require("SerClass").types
 
 Chest.schema = {
     super = Chest.super,
-    {"filter", types.either(Item, ItemFilter)},
-    {"inventory", Inventory}
+    { "filter",    types.either(Item, ItemFilter) },
+    { "inventory", Inventory }
 }
 
 function Chest:updateInventory()
--- TODO
+    -- TODO
 end
 
 ---Checks if the item is in the inventory and returns its index

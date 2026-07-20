@@ -2,6 +2,7 @@
 
 -- Interface definitions. This file contains no code and is never required directly.
 
+--- A 3D object that can be drawn to a buffer.
 ---@class Drawable3D
 local Drawable3D
 
@@ -9,6 +10,7 @@ local Drawable3D
 ---@param buffer Buffer3D
 function Drawable3D:draw(buffer) end
 
+--- A physical object or process that provides items to turtles.
 ---@class ItemProvider
 local ItemProvider
 
@@ -22,11 +24,13 @@ function ItemProvider:providesItem(item) end
 ---@param count? integer
 function ItemProvider:takeItem(item, count) end
 
+--- An iterator that can be used to iterate over a collection of items.
 ---@class Iterator
 local Iterator
 
 function Iterator:iter() end
 
+--- A producer of actions.
 ---@class ActionProvider
 local ActionProvider
 

@@ -1,3 +1,4 @@
+--- A sequence of moves and turns which fills a 3D volume when used by a turtle.
 ---@class SpaceFillingCurve: class, ActionProvider
 ---@field handler BlocksEventHandler
 ---@field forwardAction Event

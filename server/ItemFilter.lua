@@ -1,4 +1,8 @@
----@class ItemFilter: class, Serializable
+--- A filter for specific items. Filters by name and tags.
+--- Inspired by Create Mod's item and attribute filters.
+--- @class ItemFilter: class, Serializable
+--- @field items table<string, boolean>
+--- @field tags table<string, boolean>
 local ItemFilter = require("class"):extend("ItemFilter")
 
 local function listToSet(list)

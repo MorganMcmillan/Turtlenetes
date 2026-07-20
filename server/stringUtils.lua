@@ -1,3 +1,4 @@
+-- Misc. string utilities.
 local stringUtils = {}
 
 ---Splits a string into two parts

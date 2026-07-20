@@ -1,7 +1,8 @@
----Buffer3D is used as a facade to the Pine3D rendering library
----It contains every 3D element needed to represent a project space
----@class Buffer3D: class
----@field objects table[]
+--- Used as the target to render 3D objects to.
+--- Buffer3D is used as a facade to the Pine3D rendering library.
+--- It contains every 3D element needed to represent a project space.
+--- @class Buffer3D: class
+--- @field objects table[]
 local Buffer3D = require("class"):extend("Buffer3D")
 
 function Buffer3D:drawCube(x, y, z, x2, y2, z2, color)
@@ -90,11 +91,14 @@ function Buffer3D:drawCube(x, y, z, x2, y2, z2, color)
     table.insert(self.objects, cube)
 end
 
+--- Renders a single frame to the screen
+--- @param frame any
 function Buffer3D:render(frame)
     frame:drawObjects(self.objects)
     frame:drawBuffer()
 end
 
+--- Clears all objects
 function Buffer3D:clear()
     self.objects = {}
 end

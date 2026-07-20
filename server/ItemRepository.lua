@@ -1,6 +1,7 @@
 local split = require("stringUtils").split
 local Item = require("Item")
 
+--- Stores known Minecraft item names.
 ---@class ItemRepository: class, Serializable
 ---@field items table<string, Item>
 local ItemRepository = require("class"):extend("ItemRepository")
@@ -8,7 +9,7 @@ local ItemRepository = require("class"):extend("ItemRepository")
 local types = require("SerClass").types
 
 ItemRepository.schema = {
-    {"items", types.map(types.string, Item)}
+    { "items", types.map(types.string, Item) }
 }
 
 function ItemRepository:get(name)

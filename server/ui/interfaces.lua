@@ -1,3 +1,5 @@
+---@meta
+
 ---@class UiComponent
 local UiComponent
 
