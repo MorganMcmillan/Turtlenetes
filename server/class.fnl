@@ -20,3 +20,6 @@
 
 (fn mixin [class mixin]
   (collect [k v (pairs mixin) &into class] k v))
+
+{: class
+ : mixin}
